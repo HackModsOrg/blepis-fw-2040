@@ -49,6 +49,7 @@
 #define PIN_FUSB_MUX_SEL 59 // 0x51 //
 
 // peripherals
+#define HAS_VIBROMOTOR
 #define PIN_BUZZER 14
 #define PIN_VIBRO_DRV 21 // 0x50 //
 #define PIN_LCDBL_DRV 24 // BKL //

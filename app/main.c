@@ -21,7 +21,7 @@
 #include "touchpad.h"
 #include "pi.h"
 #include "shared_i2c.h"
-#ifdef PIN_VIBRO_DRV
+#ifdef HAS_VIBROMOTOR
     #include "vibromotor.h"
 #endif
 #if defined(BLEPIS) || defined(SNOWDIVE)
@@ -156,7 +156,7 @@ int main(void)
     #endif
 
 	backlight_init();
-    #ifdef PIN_VIBRO_DRV
+    #ifdef HAS_VIBROMOTOR
     	vibromotor_init();
     #endif
     #if defined(BLEPIS) || defined(SNOWDIVE)

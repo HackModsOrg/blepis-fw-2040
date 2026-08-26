@@ -13,8 +13,10 @@
 #include "update.h"
 #include "gpioexp.h"
 
-#if defined(BLEPIS) || defined(SNOWDIVE_BTM_PALMTOP)
+#ifdef HAS_VIBROMOTOR
     #include "vibromotor.h"
+#endif
+#if defined(BLEPIS) || defined(SNOWDIVE_BTM_PALMTOP)
     #include "peripherals.h"
 #endif
 
@@ -104,7 +106,7 @@ void reg_process_packet(uint8_t in_reg, uint8_t in_data, uint8_t *out_buffer, ui
 				backlight_sync();
 				break;
 
-            #ifdef BLEPIS
+            #ifdef HAS_VIBROMOTOR
             case REG_ID_VBR:
                 vibromotor_sync();
                 break;

@@ -86,6 +86,8 @@ PERIPHERALS
 
 */
 
+#define HAS_VIBROMOTOR
+
 // Snowdive uses Neopixels just like Blepis
 #define PIN_NEO_PIXEL 20 //
 #define NEOPIXEL_AMOUNT 4 // two on bottom board, two on top board

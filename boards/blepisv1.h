@@ -26,7 +26,9 @@
 #define PIN_PI_SHUTDOWN 45
 #define PIN_BAT_ADC 26
 
-/** Bepis specific pins and config **/
+/** Blepis specific pins and config **/
+
+#define HAS_VIBROMOTOR
 
 #define PIN_USB_MUX_SEL 30 // 0x51 //
 #define PIN_FUSB_MUX_SEL 31 // 0x51 //
