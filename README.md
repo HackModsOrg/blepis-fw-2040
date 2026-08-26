@@ -1,5 +1,5 @@
 ---
-title: Blepis/Beepy Firmware
+title: Blepis/Beepy/Snowdive Firmware
 layout: default
 ---
 
@@ -17,7 +17,7 @@ layout: default
   - [Power draw readings](#power-draw-readings)
   - [Register reference](#register-reference)
 
-This is a repository for RP2040 code running on Blepis. Head to Actions to pick up a fresh build (built for Blepis V1, V2, and OG Beepy).
+This is a repository for RP2040 code running on Blepis and the Snowdive palmtop base. Head to Actions to pick up a fresh build (built for Blepis V1, V2, Snowdive palmtop, and OG Beepy).
 
 ## User Guide
 

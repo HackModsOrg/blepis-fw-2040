@@ -18,16 +18,9 @@ if(PICO_BOARD STREQUAL "snowdive_btm_palmtop_v0")
     message(PICO_BOARD="${PICO_BOARD}")
 endif()
 
-if(PICO_BOARD STREQUAL "beepy")
-    set(EXTRA_SOURCES gpioexp.c)
-    message(PICO_BOARD="${PICO_BOARD}")
-endif()
-
 add_executable(firmware
     gpio.c
 	backlight.c
-	#vibromotor.c
-    #peripherals.c
 	debug.c
 	fifo.c
 	gpioexp.c
@@ -35,7 +28,6 @@ add_executable(firmware
 	interrupt.c
 	keyboard.c
 	main.c
-	#mcp23017.c
 	reg.c
 	shared_i2c.c
 	touchpad.c

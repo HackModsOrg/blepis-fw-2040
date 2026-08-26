@@ -20,7 +20,7 @@ else()
     set(PROJECT i2c_puppet)
 endif()
 
-project(${PROJECT} C CXX)
+project(${PROJECT} C CXX ASM)
 
 pico_sdk_init()
 

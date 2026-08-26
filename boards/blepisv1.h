@@ -1,4 +1,3 @@
-// We are probly not gonna be compat with beepy or the bbq20kdb breadkout but maybe ...
 // The PINs of the MCP are numbered as if they are part of the rp so A0 is 30 , B0 is 38 and B7 is 46
 #pragma once
 
@@ -25,11 +24,6 @@
 /** beeper specific pins **/
 #define PIN_PI_PWR 35
 #define PIN_PI_SHUTDOWN 45
-/** Bepis use NEOPIXEL
-#define PIN_LED_R 20
-#define PIN_LED_G 19
-#define PIN_LED_B 17
-**/
 #define PIN_BAT_ADC 26
 
 /** Bepis specific pins and config **/

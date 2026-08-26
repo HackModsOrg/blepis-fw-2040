@@ -8,8 +8,6 @@
 #include "hardware/adc.h"
 #include <hardware/pwm.h>
 
-#ifdef BEEPY
-#endif
 #include "gpioexp.h"
 
 #if defined(BLEPIS) || defined(SNOWDIVE)
