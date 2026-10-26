@@ -249,7 +249,9 @@ uint32_t urgbw_u32(uint8_t r, uint8_t g, uint8_t b, uint8_t w) {
 */
 
 uint32_t pixel_grb = 0;
-uint32_t dbg_pixel_grb = 0;
+uint32_t dbg_pixel_grb = 0; // blepis v2+; snowdive
+uint32_t extra_pixel_grb_1 = 0; // snowdive
+uint32_t extra_pixel_grb_2 = 0; // snowdive
 
 #ifdef PIN_NEO_PIXEL
 static inline void put_pixel() {
@@ -258,6 +260,11 @@ static inline void put_pixel() {
       pio_sm_put_blocking(pio0, 0, dbg_pixel_grb << 8u);
     #endif
     pio_sm_put_blocking(pio0, 0, pixel_grb << 8u);
+    #if defined(SNOWDIVE_BTM_PALMTOP)
+      // two more neopixels
+      pio_sm_put_blocking(pio0, 0, extra_pixel_grb_1 << 8u);
+      pio_sm_put_blocking(pio0, 0, extra_pixel_grb_2 << 8u);
+    #endif
   }
 
 #endif
@@ -270,14 +277,39 @@ void dbg_light(uint32_t dbg_light_grb) {
   #endif
 }
 
-static void led_sync(bool enable, uint8_t r, uint8_t g, uint8_t b)
+void extra_light(uint32_t extra_light_grb, uint8_t light_num) {
+  #if defined(SNOWDIVE_BTM_PALMTOP)
+    if (light_num == 0) {
+        extra_pixel_grb_1 = extra_light_grb;
+    } else {
+        extra_pixel_grb_2 = extra_light_grb;
+    }
+    put_pixel();
+  #endif
+}
+
+static void led_sync(bool enable, uint8_t r, uint8_t g, uint8_t b, uint8_t led_index)
 {
 	#ifdef PIN_NEO_PIXEL
 	if (!enable) {
+        // LED disable
         #ifndef NDEBUG
             printf("led: 0x%02X/0x%02X/0x%02X\r\n", 0, 0, 0);
         #endif
-        pixel_grb = urgb_u32(0x00,0x00,0x00);
+        if (led_index == 0) {
+            pixel_grb = urgb_u32(0x00,0x00,0x00);
+        #if defined(BLEPIS_V2) || defined(SNOWDIVE_BTM_PALMTOP)
+        } else if (led_index == 1) {
+            dbg_pixel_grb = urgb_u32(0x00,0x00,0x00);
+        #endif
+        #if defined(SNOWDIVE_BTM_PALMTOP)
+        // two LEDs at the top of the Snowdive
+        } else if (led_index == 2) {
+        extra_pixel_grb_1 = urgb_u32(0x00,0x00,0x00);
+        } else if (led_index == 3) {
+        extra_pixel_grb_2 = urgb_u32(0x00,0x00,0x00);
+        #endif
+        }
 		put_pixel();
 		return;
 	}
@@ -285,10 +317,24 @@ static void led_sync(bool enable, uint8_t r, uint8_t g, uint8_t b)
         printf("led: 0x%02X/0x%02X/0x%02X\r\n", r, g, b);
     #endif
 
-    pixel_grb = urgb_u32(r,g,b);
+    if (led_index == 0) {
+        pixel_grb = urgb_u32(r,g,b);
+    #if defined(BLEPIS_V2) || defined(SNOWDIVE_BTM_PALMTOP)
+    } else if (led_index == 1) {
+        dbg_pixel_grb = urgb_u32(r,g,b);
+    #endif
+    #if defined(SNOWDIVE_BTM_PALMTOP)
+    // two LEDs at the top of the Snowdive
+    } else if (led_index == 2) {
+        extra_pixel_grb_1 = urgb_u32(r,g,b);
+    } else if (led_index == 3) {
+        extra_pixel_grb_2 = urgb_u32(r,g,b);
+    #endif
+    }
 	put_pixel();
 	#endif
 	#ifndef PIN_NEO_PIXEL
+    // path for PWM control
 	if (!enable) {
 		pwm_set_gpio_level(PIN_LED_R, 0xFFFF);
 		pwm_set_gpio_level(PIN_LED_G, 0xFFFF);
@@ -359,18 +405,18 @@ static int64_t pi_led_flash_alarm_callback(alarm_id_t _, void* __)
 
 		// Switch between flash until key and base LED setting
 		if (led_enabled) {
-			led_sync(true, g_led_flash_state.r, g_led_flash_state.g,  g_led_flash_state.b);
+			led_sync(true, g_led_flash_state.r, g_led_flash_state.g,  g_led_flash_state.b, 0);
 		} else {
-			led_sync((g_led_state.setting == LED_SET_ON), g_led_state.r, g_led_state.g,  g_led_state.b);
+			led_sync((g_led_state.setting == LED_SET_ON), g_led_state.r, g_led_state.g,  g_led_state.b, 0);
 		}
 
 	// Regular flash
 	} else if (g_led_state.setting == LED_SET_FLASH_ON) {
-		led_sync(led_enabled, g_led_state.r, g_led_state.g,  g_led_state.b);
+		led_sync(led_enabled, g_led_state.r, g_led_state.g,  g_led_state.b, 0);
 
 	// Flash canceled
 	} else {
-		led_sync((g_led_state.setting == LED_SET_ON), g_led_state.r, g_led_state.g,  g_led_state.b);
+		led_sync((g_led_state.setting == LED_SET_ON), g_led_state.r, g_led_state.g,  g_led_state.b, 0);
 		g_led_flash_alarm = -1;
 		return 0;
 	}
@@ -404,15 +450,15 @@ static struct key_callback pi_led_stop_flash_key_callback = {
 
 void led_set(struct led_state const* state)
 {
-	// Store LED state
-	if (state->setting == LED_SET_FLASH_UNTIL_KEY) {
+	// Store LED state, but only for LED 0
+	if (state->id == 0 && state->setting == LED_SET_FLASH_UNTIL_KEY) {
 		g_led_flash_state = *state;
 	} else {
 		g_led_state = *state;
 	}
 
 	// Schedule flash callback
-	if ((state->setting == LED_SET_FLASH_ON) || (state->setting == LED_SET_FLASH_UNTIL_KEY)) {
+	if (state->id == 0 && (state->setting == LED_SET_FLASH_ON) || (state->setting == LED_SET_FLASH_UNTIL_KEY)) {
 
 		// Apply LED setting and schedule new timer using callback
 		if (g_led_flash_alarm < 0) {
@@ -427,7 +473,7 @@ void led_set(struct led_state const* state)
 
 	// Regular on / off LED setting
 	} else {
-		led_sync((state->setting == LED_SET_ON), state->r, state->g,  state->b);
+		led_sync((state->setting == LED_SET_ON), state->r, state->g,  state->b, state->id);
 	}
 }
 
@@ -451,7 +497,7 @@ static void sleep_prepare(struct sleep_state* ss)
 
 	// Clear LED and backlight
 	reg_set_value(REG_ID_BKL, 0);
-	led_sync(true, 0, 0, 0);
+	led_sync(true, 0, 0, 0, 0);
 }
 
 static void sleep_resume(struct sleep_state const* ss)

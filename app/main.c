@@ -260,6 +260,8 @@ int main(void)
     dbg_light(urgb_u32(0x6*3, 0xd*3, 0xf*3)); // cyan
     //dbg_light(urgb_u32(0x5*3, 0xf*3, 0x5*3)); // light green
 
+    dbg_light(0); // off
+
     //printf("Pi GPIO state c  %d \r\n", uni_gpio_get_dir(PIN_PI_PWR) == GPIO_IN);
     //printf("Pi GPIO state 2 %d %d\r\n", uni_gpio_get_dir(PIN_PI_PWR), uni_gpio_get(PIN_PI_PWR));
 
@@ -267,9 +269,9 @@ int main(void)
     	printf("rtc year %d\r\n", rtc_get(REG_ID_RTC_YEAR));
 	    printf("Starting main loop\r\n");
         uint16_t i = 0;
+        i2c_scan(i2c_ec);
+        printf("hiiiii :3 \r\n"); // this was originally a debug statement but I'm leaving this in
     #endif
-    i2c_scan(i2c_ec);
-    printf("hiiiii :3 \r\n"); // this was originally a debug statement but I'm leaving this in
     /*while (true) {
         if (xl9535_gpio_get(WUSB_RIGHT_INT) != false) {
             printf("WRN ");

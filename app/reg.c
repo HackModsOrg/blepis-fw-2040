@@ -279,7 +279,9 @@ void reg_process_packet(uint8_t in_reg, uint8_t in_data, uint8_t *out_buffer, ui
 		if (is_write) {
 			reg_set_value(reg, in_data);
 			struct led_state state;
-			state.setting = (enum led_setting)in_data;
+			state.setting = (enum led_setting)in_data&0b11;
+            state.id = (in_data >> 2)&0b111; // three bits.. for now =D Snowdive might get a fifth LED in v2-ish.
+            // Also, flashlight LEDs are coming in Snowdive v1, so this could be used too.
 			state.r = reg_get_value(REG_ID_LED_R);
 			state.g = reg_get_value(REG_ID_LED_G);
 			state.b = reg_get_value(REG_ID_LED_B);

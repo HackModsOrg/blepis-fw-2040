@@ -34,9 +34,11 @@ struct led_state
 {
 	enum led_setting setting;
 	uint8_t r, g, b;
+    uint8_t id; // the specific LED being controlled
 };
 
 void dbg_light(uint32_t dbg_light_grb);
+void extra_light(uint32_t dbg_light_grb, uint8_t light_num);
 uint32_t urgb_u32(uint8_t r, uint8_t g, uint8_t b);
 
 void led_init(void);
