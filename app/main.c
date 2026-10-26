@@ -205,7 +205,7 @@ int main(void)
         printf("touchpad not found\r\n");
         #endif
         dbg_light(urgb_u32(0xf*3, 0, 0));
-    	sleep_ms(500);
+    	sleep_ms(200);
     }
 
     #ifndef NDEBUG

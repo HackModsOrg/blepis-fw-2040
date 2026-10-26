@@ -63,9 +63,13 @@ void peripherals_init(void)
     usbmux_hub();
 	uni_gpio_set_dir(PIN_USB_MUX_TOP_C_SEL, GPIO_OUT);
 	uni_gpio_set_dir(PIN_USB_MUX_TOP_S_SEL, GPIO_OUT);
-    uni_gpio_put(PIN_USB_MUX_BTM_C_SEL, 0);
-    uni_gpio_put(PIN_USB_MUX_BTM_S_SEL, 1);
-	uni_gpio_set_dir(PIN_USB_MUX_BTM_C_SEL, GPIO_OUT);
+    // TODO only enable USB keyboard/mouse mode if the top board is actually detected!!
+    if (standalone) {
+        usbmux_rp_center();
+    } else {
+        usbmux_rp_cpu_keyboard_fallback();
+    }
+    uni_gpio_set_dir(PIN_USB_MUX_BTM_C_SEL, GPIO_OUT);
 	uni_gpio_set_dir(PIN_USB_MUX_BTM_S_SEL, GPIO_OUT);
     #endif
     init_unused_pins(); // setting unused pins to low preemptively so that they don't cause an interrupt storm on our simple IO expanders
@@ -177,6 +181,30 @@ void usbmux_rp2040()
 	uni_gpio_put(PIN_USB_MUX_SEL, 0);
     #endif
 }
+
+#ifdef SNOWDIVE_BTM_PALMTOP
+void usbmux_rp_cpu_keyboard_fallback()
+{
+    // RP2040 USB is routed to the center port; right port is routed to the CPU
+    uni_gpio_put(PIN_USB_MUX_BTM_S_SEL, 0); // RP2040 USB goes to U_CENTER
+    uni_gpio_put(PIN_USB_MUX_BTM_C_SEL, 1); // FFC_2 goes to U_RIGHT
+}
+
+void usbmux_rp_center()
+{
+    // RP2040 USB is routed to the CPU (fallback mode)
+    uni_gpio_put(PIN_USB_MUX_BTM_S_SEL, 1); // RP2040 USB goes to KB2CPU
+    uni_gpio_put(PIN_USB_MUX_BTM_C_SEL, 0); // FFC_2 goes to KB2CPU
+}
+
+// software disconnect. I should probably use the EN pin for this instead lol
+void usbmux_rp_disconnect()
+{
+    // RP2040 USB is routed into nowhere
+    uni_gpio_put(PIN_USB_MUX_BTM_S_SEL, 0); // RP2040 USB goes to KB2CPU
+    uni_gpio_put(PIN_USB_MUX_BTM_C_SEL, 0); // FFC_2 goes to U_RIGHT
+}
+#endif
 
 void fusbmux_rp2040()
 {

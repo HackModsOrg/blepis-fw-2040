@@ -399,6 +399,15 @@ void reg_process_packet(uint8_t in_reg, uint8_t in_data, uint8_t *out_buffer, ui
 		if (is_write) {
 			reg_set_value(reg, in_data);
 
+            #ifdef SNOWDIVE_BTM_PALMTOP
+            // here we must mux USB correctly to provide a USB fallback path for USB keyboard/mouse mode
+            if (in_data) {
+                usbmux_rp_center();
+            } else {
+                usbmux_rp_cpu_keyboard_fallback();
+            }
+            #endif
+
 			// Driver unloaded, if auto off schedule a shutdown, power off, and sleep
 			if ((in_data == 0) && (reg_get_value(REG_ID_CF2) && CF2_AUTO_OFF)) {
 				pi_schedule_power_off(30*1000, reg_get_shutdown_grace_ms(),
