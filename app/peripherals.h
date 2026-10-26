@@ -2,7 +2,7 @@
 
 #include <stdint.h>
 
-void peripherals_init(void);
+void peripherals_init(bool standalone);
 void boost_enable(void);
 void boost_disable(void);
 void charger_enable(void);

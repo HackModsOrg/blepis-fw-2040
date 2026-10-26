@@ -33,7 +33,7 @@ void init_unused_pins(void) {
     #endif
 }
 
-void peripherals_init(void)
+void peripherals_init(bool standalone)
 {
     // charging pins
 	//uni_gpio_set_dir(PIN_CHG_DIS, GPIO_OUT);

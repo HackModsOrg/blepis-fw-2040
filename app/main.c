@@ -60,6 +60,8 @@ int main(void)
 	// This order is important because it determines callback call order
     // there's stil things to reshuffle, but do take care
 
+    bool standalone = false;
+
     usb_init();
 
     #ifndef NDEBUG
@@ -160,7 +162,7 @@ int main(void)
     	vibromotor_init();
     #endif
     #if defined(BLEPIS) || defined(SNOWDIVE)
-        peripherals_init();
+        peripherals_init(standalone);
     #endif
 
     dbg_light(urgb_u32(0, 0xf*3, 0xf*3));
@@ -253,15 +255,17 @@ int main(void)
 	    printf("pipwr init\r\n");
     #endif
 
-	pi_power_init(pi_powered);
-
-	pi_power_on(POWER_ON_FW_INIT);
-
     dbg_light(urgb_u32(0x6*3, 0xd*3, 0xf*3)); // cyan
     //dbg_light(urgb_u32(0x5*3, 0xf*3, 0x5*3)); // light green
 
+    if (!standalone) {
+    	pi_power_init(pi_powered);
+    	pi_power_on(POWER_ON_FW_INIT);
+    }
+
     dbg_light(0); // off
 
+    // wip attempt at "are we already powered up" detection
     //printf("Pi GPIO state c  %d \r\n", uni_gpio_get_dir(PIN_PI_PWR) == GPIO_IN);
     //printf("Pi GPIO state 2 %d %d\r\n", uni_gpio_get_dir(PIN_PI_PWR), uni_gpio_get(PIN_PI_PWR));
 
