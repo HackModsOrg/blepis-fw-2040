@@ -538,7 +538,7 @@ void reg_init(void)
 	reg_set_value(REG_ID_DEB, 10);
     #ifdef SNOWDIVE_BTM_PALMTOP
     // snowdive keeb more bouncy? might just be the ESD diodes, of course.
-	reg_set_value(REG_ID_FRQ, 35);	// ms
+	reg_set_value(REG_ID_FRQ, 50);	// ms
     #else
 	reg_set_value(REG_ID_FRQ, 10);	// ms
     #endif

@@ -169,7 +169,7 @@ bool xl9535_init_aux(void) {
             xl9535_gpio_update(exp_num);
         }
         #ifdef SNOWDIVE_BTM_PALMTOP_V0
-        // as-soon-as-possible values (especially relevant on snowdive v0
+        // as-soon-as-possible values (especially relevant on snowdive v0)
         xl9535_gpio_set_dir(PIN_ESP_PWR, GPIO_OUT);
         xl9535_gpio_set_dir(PIN_ESP_EN, GPIO_OUT);
         xl9535_gpio_put(PIN_ESP_PWR, 1);
