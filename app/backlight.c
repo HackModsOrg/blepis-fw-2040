@@ -4,11 +4,21 @@
 #include <hardware/pwm.h>
 #include <pico/stdlib.h>
 
-void backlight_sync(void)
+// a parameter to allow controlling BK2 from BKL, but disengage as soon as BK2 gets written for the first time
+bool backlight_bonded = true;
+
+void backlight_sync(uint8_t num)
 {
-	pwm_set_gpio_level(PIN_BKL, reg_get_value(REG_ID_BKL)  * 0x80);
+    if (num == 1) {
+    	pwm_set_gpio_level(PIN_BKL, reg_get_value(REG_ID_BKL)  * 0x80);
+    }
     #ifdef PIN_LCDBL_DRV
-	pwm_set_gpio_level(PIN_LCDBL_DRV, reg_get_value(REG_ID_BKL)  * 0x80);
+    if (num == 2 || backlight_bonded) {
+        if (backlight_bonded && num == 2)
+            backlight_bonded = false;
+        uint8_t value = backlight_bonded ? reg_get_value(REG_ID_BKL) : reg_get_value(REG_ID_BK2);
+    	pwm_set_gpio_level(PIN_LCDBL_DRV, value  * 0x80);
+    }
     #endif
 }
 
@@ -32,5 +42,5 @@ void backlight_init(void)
 	pwm_init(slice_num2, &config2, true);
     #endif
 
-	backlight_sync();
+	backlight_sync(1);
 }

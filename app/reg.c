@@ -102,8 +102,10 @@ void reg_process_packet(uint8_t in_reg, uint8_t in_data, uint8_t *out_buffer, ui
 
 			switch (reg) {
 			case REG_ID_BKL:
+				backlight_sync(1);
+				break;
 			case REG_ID_BK2:
-				backlight_sync();
+				backlight_sync(2);
 				break;
 
             #ifdef HAS_VIBROMOTOR
