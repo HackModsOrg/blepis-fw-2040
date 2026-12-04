@@ -176,6 +176,8 @@ bool xl9535_init_aux(void) {
         xl9535_gpio_put(PIN_ESP_EN, 0);
         sleep_ms(200);
         xl9535_gpio_put(PIN_ESP_EN, 1);
+        xl9535_gpio_set_dir(PIN_MODEM_PWR_EN, GPIO_OUT);
+        xl9535_gpio_put(PIN_MODEM_PWR_EN, 1);
         #endif
         return true;
     } else {
