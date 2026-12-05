@@ -90,6 +90,7 @@ void pi_power_on(enum power_on_reason reason)
 	state.r = 0;
 	state.g = 32;
 	state.b = 0;
+	state.id = 0;
 	led_set(&state);
 
 	// Update startup reason

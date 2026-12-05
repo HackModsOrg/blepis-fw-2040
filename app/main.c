@@ -157,7 +157,12 @@ int main(void)
 	    printf("peripheral init\r\n");
     #endif
 
-	backlight_init();
+    #ifndef NDEBUG
+    sleep_ms(100);
+    i2c_scan(i2c_ec);
+    #endif
+
+	//backlight_init();
     #ifdef HAS_VIBROMOTOR
     	vibromotor_init();
     #endif
@@ -262,6 +267,13 @@ int main(void)
     	pi_power_init(pi_powered);
     	pi_power_on(POWER_ON_FW_INIT);
     }
+
+    #ifndef NDEBUG
+    sleep_ms(100);
+    i2c_scan(i2c_ec);
+    #endif
+
+	backlight_init();
 
     dbg_light(0); // off
 
