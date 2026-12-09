@@ -72,7 +72,9 @@ void reg_process_packet(uint8_t in_reg, uint8_t in_data, uint8_t *out_buffer, ui
         #elif defined(BLEPIS_V2)
     		out_buffer[0] = 0x03; // Blepis v2 (the mainstay)
         #elif defined(SNOWDIVE_BTM_PALMTOP_V0)
-    		out_buffer[0] = 0x04; // Snowdive palmtop base, up-and-coming
+    		out_buffer[0] = 0x04; // Snowdive palmtop base v0
+        #elif defined(SNOWDIVE_BTM_PALMTOP_V1)
+    		out_buffer[0] = 0x05; // Snowdive palmtop base v1
         #else
     		out_buffer[0] = 0xff; // yet unknown challenger :pensive:
         #endif
@@ -404,9 +406,13 @@ void reg_process_packet(uint8_t in_reg, uint8_t in_data, uint8_t *out_buffer, ui
             #ifdef SNOWDIVE_BTM_PALMTOP
             // here we must mux USB correctly to provide a USB fallback path for USB keyboard/mouse mode
             if (in_data) {
-                usbmux_rp_center();
+                #if defined(SNOWDIVE_BTM_PALMTOP_V0)
+                usbmux_btm_center();
+                #elif defined(SNOWDIVE_BTM_PALMTOP_V1)
+                usbmux_btm_disconnect_ec();
+                #endif
             } else {
-                usbmux_rp_cpu_keyboard_fallback();
+                usbmux_btm_rp_to_cpu();
             }
             #endif
 
@@ -538,7 +544,7 @@ void reg_init(void)
 	reg_set_value(REG_ID_CFG, CFG_OVERFLOW_INT | CFG_KEY_INT | CFG_USE_MODS);
 	reg_set_value(REG_ID_BKL, 0x16);
 	reg_set_value(REG_ID_DEB, 10);
-    #ifdef SNOWDIVE_BTM_PALMTOP
+    #ifdef SNOWDIVE_BTM_PALMTOP_V0
     // snowdive keeb more bouncy? might just be the ESD diodes, of course.
 	reg_set_value(REG_ID_FRQ, 50);	// ms
     #else

@@ -38,7 +38,7 @@ one right   (U25, 0x25), address range from 78 to 93 (incl) ??
 #define EXPANDER_MAX_AMOUNT 2
 uint8_t XL9535_ADDRS[EXPANDER_MAX_AMOUNT] = {XL9535_TOP_ADDR, XL9535_BOTTOM_ADDR};
 #endif
-#ifdef SNOWDIVE_BTM_PALMTOP_V0
+#ifdef SNOWDIVE_BTM_PALMTOP
 #define EXPANDER_MAX_AMOUNT 4
 uint8_t XL9535_ADDRS[EXPANDER_MAX_AMOUNT] = {XL9535_BTM_LEFT_ADDR, XL9535_BTM_RIGHT_ADDR, XL9535_TOP_LEFT_ADDR, XL9535_TOP_RIGHT_ADDR};
 #endif
@@ -66,7 +66,7 @@ bool xl9535_detect_from_to(int from, int to) {
         //printf("PROBE FAIL 0x%X 0x%X, %d %d\r\n", exp_addr, reg, ret1, ret2);
         if (ret < 1) {
             printf("PROBE FAIL 0x%X 0x%X, %d %d\r\n", exp_addr, reg, ret1, ret2);
-            //#ifdef SNOWDIVE_BTM_PALMTOP_V0
+            //#ifdef SNOWDIVE_BTM_PALMTOP
             //    if (exp_num > 1) {
             //        // ignore, expanders 2 and 3 can be absent
             //    } else { return false; }
@@ -83,7 +83,7 @@ bool xl9535_detect() {
     return xl9535_detect_from_to(0, 2); // currently only two expanders are guaranteed to be present on either board
 }
 
-#ifdef SNOWDIVE_BTM_PALMTOP_V0
+#ifdef SNOWDIVE_BTM_PALMTOP
 bool xl9535_detect_aux_expanders() {
     return xl9535_detect_from_to(2, 4); // expanders 2 and 3 are auxiliary on Snowdive boards
 }
@@ -150,7 +150,7 @@ bool xl9535_init_main(void) {
     This would be best placed into a separate function and fired off only after
     finding out that the PI_PWR signal has not been initialized yet
     */
-    #ifdef SNOWDIVE_BTM_PALMTOP_V0
+    #ifdef SNOWDIVE_BTM_PALMTOP
     // as-soon-as-possible values (especially relevant on snowdive v0
     //xl9535_gpio_set_dir(PIN_PI_PWR, GPIO_OUT);
     //xl9535_gpio_put(PIN_PI_PWR, 0);
@@ -168,7 +168,7 @@ bool xl9535_init_aux(void) {
             GPIO[exp_num] = xl_read_u16(xl_addr, OUT_REG);
             xl9535_gpio_update(exp_num);
         }
-        #ifdef SNOWDIVE_BTM_PALMTOP_V0
+        #ifdef SNOWDIVE_BTM_PALMTOP
         // as-soon-as-possible values (especially relevant on snowdive v0)
         xl9535_gpio_set_dir(PIN_ESP_PWR, GPIO_OUT);
         xl9535_gpio_set_dir(PIN_ESP_EN, GPIO_OUT);
@@ -240,7 +240,7 @@ void xl9535_gpio_irq(uint8_t gpio, uint32_t events) {
     if (gpio == PIN_XL9535_BOTTOM_INT)
         xl9535_gpio_update(1);
     #endif
-    #ifdef SNOWDIVE_BTM_PALMTOP_V0
+    #ifdef SNOWDIVE_BTM_PALMTOP
     // INTs are joined for top and bottom due to lack of pin-itis
     if (gpio == PIN_XL9535_BOTTOM_INT) {
         xl9535_gpio_update(0);
@@ -258,7 +258,7 @@ void xl9535_poll_inputs(void) {
     //xl9535_gpio_update(0);
     xl9535_gpio_update(1);
     #endif
-    #ifdef SNOWDIVE_BTM_PALMTOP_V0
+    #ifdef SNOWDIVE_BTM_PALMTOP
     // INTs are joined for top and bottom due to lack of pin-itis
     xl9535_gpio_update(0);
     xl9535_gpio_update(1);

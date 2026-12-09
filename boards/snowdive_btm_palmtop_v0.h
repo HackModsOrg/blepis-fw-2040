@@ -126,18 +126,18 @@ PERIPHERALS
 //#define PIN_USB_MUX_EN ?? // TOP BOARD, but not present. maybe oversight? yet unused but I've had plans.
 
 #define PIN_TAL 53 //
-#define PIN_USBC_IN_EN 90 // TOP BOARD, "USBC_SNK_EN"
 #define PIN_USBC_OUT_EN 88 // TOP BOARD, "USBC_SRC_EN"
-#define PIN_USBC_IN_FLG 91 // TOP BOARD, "USBC_SNK_FLG"
 #define PIN_USBC_OUT_FLG 89 // TOP BOARD, "USBC_SRC_FLG"
+#define PIN_USBC_IN_EN 90 // TOP BOARD, "USBC_SNK_EN"
+#define PIN_USBC_IN_FLG 91 // TOP BOARD, "USBC_SNK_FLG"
 
 // on Snowdive, there's also an LTE modem
 
-#define PIN_MODEM_PWR_EN 93 // 0x52 // # TOP BOARD
-#define PIN_MODEM_PWR_PGOOD 92 // 0x52 // # TOP BOARD
 #define PIN_MODEM_IO_PWRKEY 80 // 0x52 // # TOP BOARD
 #define PIN_MODEM_IO_RST 81 // 0x52 // # TOP BOARD
 #define PIN_MODEM_IO_BOOTCFG 82 // 0x52 // # TOP BOARD
+#define PIN_MODEM_PWR_PGOOD 92 // 0x52 // # TOP BOARD
+#define PIN_MODEM_PWR_EN 93 // 0x52 // # TOP BOARD
 
 // and there's an optional TPM we can reset!
 
@@ -160,13 +160,19 @@ KEYBOARD and BUTTONS
 #define PIN_BUTTON_3 32 //
 #define PIN_BUTTON_2 33 //
 #define PIN_BUTTON_1 34 //
-// top buttons
-#define PIN_TBUTTON_1 51 //
-#define PIN_TBUTTON_2 50 //
-#define PIN_TBUTTON_3 49 //
-#define PIN_TBUTTON_4 48 //
-#define PIN_TBUTTON_5 47 //
-#define PIN_TBUTTON_6 46 //
+// bottom board buttons
+#define PIN_KBUTTON_1 51 //
+#define PIN_KBUTTON_2 50 //
+#define PIN_KBUTTON_3 49 //
+#define PIN_KBUTTON_4 48 //
+#define PIN_KBUTTON_5 47 //
+#define PIN_KBUTTON_6 46 //
+// top board buttons
+#define PIN_TBUTTON_1 87 //
+#define PIN_TBUTTON_2 86 //
+#define PIN_TBUTTON_3 85 //
+#define PIN_TBUTTON_4 84 //
+#define PIN_TBUTTON_5 83 //
 
 #define NUM_OF_ROWS			8
 #define PINS_COLS \
@@ -190,12 +196,12 @@ KEYBOARD and BUTTONS
     0, \
     7
 
-#define NUM_OF_BTNS			9
+#define NUM_OF_BTNS			14
 #define POWER_BTN           3
 #define PINS_BTNS \
-	PIN_BUTTON_1, PIN_BUTTON_2, PIN_BUTTON_3, PIN_TBUTTON_1, PIN_TBUTTON_2, PIN_TBUTTON_3, PIN_TBUTTON_4, PIN_TBUTTON_5, PIN_TBUTTON_6
+	PIN_BUTTON_1, PIN_BUTTON_2, PIN_BUTTON_3, PIN_KBUTTON_1, PIN_KBUTTON_2, PIN_KBUTTON_3, PIN_KBUTTON_4, PIN_KBUTTON_5, PIN_KBUTTON_6, PIN_TBUTTON_1, PIN_TBUTTON_2, PIN_TBUTTON_3, PIN_TBUTTON_4, PIN_TBUTTON_5
 #define BTN_KEYS \
-	KEY_F7,       KEY_F8,       KEY_F9,       KEY_F1,        KEY_F2,        KEY_F3,        KEY_F4,        KEY_F5,        KEY_F6
+	KEY_F7, KEY_F8, KEY_F18, KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F5, KEY_F6, KEY_F9, KEY_F10, KEY_F11, KEY_F12, KEY_F13
 
 #define PIN_GPIOEXP0 PIN_ESP_EN
 #define PIN_GPIOEXP1 PIN_ESP_PWR

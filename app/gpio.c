@@ -182,14 +182,16 @@ void process_gpio_update(uint8_t gpio, bool new_state) {
     else if (gpio == PIN_WUSB_RIGHT_INT) {
         printf("WUSB RIGHT INT %d\r\n", new_state);
     }
-    else if (gpio == PIN_USB_MUX_BTM_S_EN) {
-        printf("USB MUX BTM S EN %d\r\n", new_state);
-    }
     else if (gpio == PIN_USBC_IN_FLG) {
         printf("USBC IN FLG %d\r\n", new_state);
     }
     else if (gpio == PIN_USBC_OUT_FLG) {
         printf("USBC OUT FLG %d\r\n", new_state);
+    }
+    #endif
+    #ifdef SNOWDIVE_BTM_PALMTOP_V0
+    else if (gpio == PIN_USB_MUX_BTM_S_EN) {
+        printf("USB MUX BTM S EN %d\r\n", new_state);
     }
     #endif
 }

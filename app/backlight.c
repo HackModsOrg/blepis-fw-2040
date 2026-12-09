@@ -11,8 +11,19 @@ bool backlight_bonded = true;
 
 void backlight_sync(uint8_t num)
 {
+    #ifdef IS31FL3193_TOP_ADDR
+    i2c_inst_t* i2c = get_shared_i2c_instance();
+    uint8_t buffer[2];
+    #endif
     if (num == 1) {
+        #ifdef PIN_BKL
     	pwm_set_gpio_level(PIN_BKL, reg_get_value(REG_ID_BKL)  * 0x80);
+        #endif
+        #ifdef IS31FL3193_BTM_ADDR
+        buffer[0] = 0x4;
+        buffer[1] = reg_get_value(REG_ID_BKL);
+        i2c_write_timeout_us(i2c, IS31FL3193_BTM_ADDR, buffer, sizeof(buffer), false, 1000);
+        #endif
     }
     #ifdef PIN_LCDBL_DRV
     if (num == 2 || backlight_bonded) {
@@ -28,6 +39,8 @@ void backlight_sync(uint8_t num)
         if (backlight_bonded && num == 2)
             backlight_bonded = false;
         uint8_t value = backlight_bonded ? reg_get_value(REG_ID_BKL) : reg_get_value(REG_ID_BK2);
+        buffer[0] = 0x4;
+        buffer[1] = value;
         uint8_t buffer[2] = { 0x4, value };
         i2c_write_timeout_us(i2c, IS31FL3193_TOP_ADDR, buffer, sizeof(buffer), false, 1000);
     }
@@ -37,15 +50,17 @@ void backlight_sync(uint8_t num)
 
 void backlight_init(void)
 {
+    #ifdef PIN_BKL
 	gpio_set_function(PIN_BKL, GPIO_FUNC_PWM);
 
 	const uint slice_num = pwm_gpio_to_slice_num(PIN_BKL);
 
 	pwm_config config = pwm_get_default_config();
 	pwm_init(slice_num, &config, true);
+    #endif
 
     #ifdef PIN_LCDBL_DRV
-	//display
+	//display backlight
 
 	gpio_set_function(PIN_LCDBL_DRV, GPIO_FUNC_PWM);
 
@@ -71,6 +86,24 @@ void backlight_init(void)
     buffer[0] = 0x2;
     buffer[1] = 0x0;
     i2c_write_timeout_us(i2c, IS31FL3193_TOP_ADDR, buffer, sizeof(buffer), false, 1000);
+    #endif
+
+    #ifdef IS31FL3193_BTM_ADDR
+    buffer[0] = 0x4;
+    buffer[1] = 0x20;
+    i2c_write_timeout_us(i2c, IS31FL3193_BTM_ADDR, buffer, sizeof(buffer), false, 1000);
+    buffer[0] = 0x5;
+    buffer[1] = 0x10;
+    i2c_write_timeout_us(i2c, IS31FL3193_BTM_ADDR, buffer, sizeof(buffer), false, 1000);
+    buffer[0] = 0x4;
+    buffer[1] = 0x10;
+    i2c_write_timeout_us(i2c, IS31FL3193_BTM_ADDR, buffer, sizeof(buffer), false, 1000);
+    buffer[0] = 0x7;
+    buffer[1] = 0x0;
+    i2c_write_timeout_us(i2c, IS31FL3193_BTM_ADDR, buffer, sizeof(buffer), false, 1000);
+    buffer[0] = 0x2;
+    buffer[1] = 0x0;
+    i2c_write_timeout_us(i2c, IS31FL3193_BTM_ADDR, buffer, sizeof(buffer), false, 1000);
     #endif
 
 	backlight_sync(1);
